@@ -32,6 +32,15 @@ async function cambiarEstado(numero, estado) {
   await cargarHistorial();
 }
 
+async function cargarResumen() {
+  const respuesta = await fetch("/api/resumen");
+  const resumen = await respuesta.json();
+  const contenedor = document.getElementById("totales-mes");
+  contenedor.innerHTML = resumen
+    .map((mes) => `<p><strong>${mes.mes}</strong>: ${mes.cantidad} cotizaciones, ${dinero(mes.total)}</p>`)
+    .join("");
+}
+
 async function cargarHistorial() {
   const filtro = document.getElementById("filtro-estado").value;
   const respuesta = await fetch("/api/cotizaciones");
@@ -94,7 +103,9 @@ formulario.addEventListener("submit", async (evento) => {
   contenedorItems.innerHTML = "";
   agregarItem();
   await cargarHistorial();
+  await cargarResumen();
 });
 
 agregarItem("Servicio de ", 1, "");
 cargarHistorial();
+cargarResumen();

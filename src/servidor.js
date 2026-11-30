@@ -1,7 +1,7 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
-const { calcularCotizacion } = require("./calculo");
+const { calcularCotizacion, totalesPorMes } = require("./calculo");
 const { siguienteNumero } = require("./numeracion");
 const { Almacen } = require("./almacen");
 const { documentoCotizacion } = require("./documento");
@@ -81,6 +81,10 @@ const servidor = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   const ruta = url.pathname;
   try {
+    if (ruta === "/api/resumen" && req.method === "GET") {
+      enviarJson(res, 200, totalesPorMes(almacen.listar()));
+      return;
+    }
     if (ruta === "/api/cotizaciones" && req.method === "GET") {
       enviarJson(res, 200, almacen.listar());
       return;
