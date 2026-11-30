@@ -1,0 +1,4 @@
+node_modules/
+data/cotizaciones.json
+*.log
+.DS_Store
