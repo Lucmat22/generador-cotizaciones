@@ -4,6 +4,7 @@ const path = require("node:path");
 const { calcularCotizacion } = require("./calculo");
 const { siguienteNumero } = require("./numeracion");
 const { Almacen } = require("./almacen");
+const { documentoCotizacion } = require("./documento");
 
 const raiz = path.join(__dirname, "..");
 const almacen = new Almacen(
@@ -120,6 +121,18 @@ const servidor = http.createServer(async (req, res) => {
       }
       res.writeHead(204);
       res.end();
+      return;
+    }
+    const imprimir = ruta.match(/^\/cotizaciones\/(COT-\d+)\/imprimir$/);
+    if (imprimir && req.method === "GET") {
+      const cotizacion = almacen.buscar(imprimir[1]);
+      if (!cotizacion) {
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("Cotización no encontrada");
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(documentoCotizacion(cotizacion));
       return;
     }
     if (ruta.startsWith("/api/")) {
