@@ -21,22 +21,43 @@ function agregarItem(descripcion = "", cantidad = 1, precio = "") {
 
 document.getElementById("agregar-item").addEventListener("click", () => agregarItem());
 
+const ESTADOS = ["borrador", "enviada", "aceptada", "rechazada"];
+
+async function cambiarEstado(numero, estado) {
+  await fetch(`/api/cotizaciones/${numero}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ estado })
+  });
+  await cargarHistorial();
+}
+
 async function cargarHistorial() {
+  const filtro = document.getElementById("filtro-estado").value;
   const respuesta = await fetch("/api/cotizaciones");
-  const lista = await respuesta.json();
+  const completa = await respuesta.json();
+  const lista = filtro ? completa.filter((c) => c.estado === filtro) : completa;
   historial.innerHTML = "";
   for (const c of lista) {
     const tr = document.createElement("tr");
+    const opciones = ESTADOS.map(
+      (estado) => `<option value="${estado}" ${estado === c.estado ? "selected" : ""}>${estado}</option>`
+    ).join("");
     tr.innerHTML = `
       <td>${c.numero}</td>
       <td>${c.fecha}</td>
       <td>${c.cliente}</td>
-      <td><span class="etiqueta">${c.estado}</span></td>
+      <td><select class="estado">${opciones}</select></td>
       <td>${dinero(c.total)}</td>
       <td><a href="/cotizaciones/${c.numero}/imprimir" target="_blank">Imprimir</a></td>`;
+    tr.querySelector(".estado").addEventListener("change", (evento) =>
+      cambiarEstado(c.numero, evento.target.value)
+    );
     historial.appendChild(tr);
   }
 }
+
+document.getElementById("filtro-estado").addEventListener("change", cargarHistorial);
 
 formulario.addEventListener("submit", async (evento) => {
   evento.preventDefault();
