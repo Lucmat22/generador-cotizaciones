@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de cotizaciones</title>
+<link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+<main class="contenedor">
+<h1>Generador de cotizaciones</h1>
+<section class="tarjeta">
+<h2>Nueva cotización</h2>
+<form id="formulario">
+<label>Cliente
+<input name="cliente" required placeholder="Nombre del cliente o negocio">
+</label>
+<label>Fecha
+<input name="fecha" type="date">
+</label>
+<div id="items"></div>
+<button type="button" id="agregar-item">+ Agregar ítem</button>
+<div class="fila">
+<label>Descuento
+<select name="tipoDescuento">
+<option value="porcentaje">Porcentaje %</option>
+<option value="monto">Monto $</option>
+</select>
+</label>
+<label>Valor
+<input name="valorDescuento" type="number" min="0" step="0.01" value="0">
+</label>
+<label>Estado
+<select name="estado">
+<option value="borrador">Borrador</option>
+<option value="enviada">Enviada</option>
+<option value="aceptada">Aceptada</option>
+<option value="rechazada">Rechazada</option>
+</select>
+</label>
+</div>
+<p id="mensaje" class="mensaje"></p>
+<button type="submit" class="principal">Crear cotización</button>
+</form>
+</section>
+<section class="tarjeta">
+<h2>Historial</h2>
+<div id="totales-mes"></div>
+<table>
+<thead>
+<tr><th>Número</th><th>Fecha</th><th>Cliente</th><th>Estado</th><th>Total</th><th></th></tr>
+</thead>
+<tbody id="historial"></tbody>
+</table>
+</section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
